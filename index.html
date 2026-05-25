@@ -1,1 +1,592 @@
-<h1>Mwidasy lubricants</h1>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand: #E85D04;
+    --brand-dark: #C1440E;
+    --brand-light: #FFF0E6;
+    --accent: #DC2F02;
+    --surface: var(--color-background-primary);
+    --surface2: var(--color-background-secondary);
+    --border: var(--color-border-tertiary);
+    --text: var(--color-text-primary);
+    --muted: var(--color-text-secondary);
+    --radius: var(--border-radius-md);
+    --radius-lg: var(--border-radius-lg);
+  }
+  body { font-family: var(--font-sans); }
+  .phone-shell {
+    width: 340px; margin: 1rem auto;
+    background: var(--color-background-secondary);
+    border-radius: 28px;
+    border: 0.5px solid var(--color-border-secondary);
+    padding: 12px;
+    min-height: 620px;
+    position: relative;
+  }
+  .screen {
+    background: var(--surface);
+    border-radius: 20px;
+    overflow: hidden;
+    min-height: 580px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .page { display: none; flex-direction: column; flex: 1; }
+  .page.active { display: flex; }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--brand);
+    padding: 14px 14px 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .topbar-logo {
+    font-size: 15px; font-weight: 500;
+    color: #fff; letter-spacing: 0.3px;
+    flex: 1;
+  }
+  .topbar-logo span { color: rgba(255,255,255,0.7); font-size: 11px; display: block; font-weight: 400; }
+  .topbar-icon { color: #fff; font-size: 20px; cursor: pointer; }
+  .search-bar {
+    background: var(--brand-dark);
+    padding: 0 14px 10px;
+  }
+  .search-input {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    border-radius: var(--radius);
+    padding: 8px 12px 8px 34px;
+    color: #fff;
+    font-size: 13px;
+    width: 100%;
+    position: relative;
+  }
+  .search-input::placeholder { color: rgba(255,255,255,0.65); }
+  .search-wrap { position: relative; }
+  .search-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.7); font-size: 15px; }
+
+  /* CATEGORY PILLS */
+  .cat-strip { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; scrollbar-width: none; }
+  .cat-pill {
+    background: var(--surface2); border: 0.5px solid var(--border);
+    border-radius: 20px; padding: 5px 12px;
+    font-size: 12px; color: var(--muted); white-space: nowrap;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .cat-pill.active, .cat-pill:hover { background: var(--brand-light); color: var(--brand); border-color: var(--brand); }
+
+  /* SECTION HEADER */
+  .sec-header {
+    padding: 8px 12px 4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sec-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .sec-link { font-size: 11px; color: var(--brand); cursor: pointer; }
+
+  /* STORE CARDS */
+  .store-row { display: flex; gap: 8px; padding: 4px 12px 8px; overflow-x: auto; scrollbar-width: none; }
+  .store-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 10px;
+    min-width: 110px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: border-color 0.15s;
+  }
+  .store-card:hover { border-color: var(--brand); }
+  .store-avatar {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--brand); display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 500; color: #fff;
+  }
+  .store-avatar.alt { background: var(--accent); }
+  .store-name { font-size: 11px; font-weight: 500; color: var(--text); text-align: center; line-height: 1.3; }
+  .store-meta { font-size: 10px; color: var(--muted); }
+
+  /* PRODUCT GRID */
+  .prod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 4px 12px 70px; }
+  .prod-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden; cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .prod-card:hover { border-color: var(--brand); }
+  .prod-img {
+    height: 80px; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: var(--brand);
+  }
+  .prod-info { padding: 8px; }
+  .prod-name { font-size: 11px; font-weight: 500; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+  .prod-store { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .prod-price { font-size: 13px; font-weight: 500; color: var(--brand); }
+  .prod-badge {
+    font-size: 9px; background: var(--brand-light); color: var(--brand);
+    border-radius: 4px; padding: 1px 5px; display: inline-block; margin-bottom: 3px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 0.5px solid var(--border);
+    display: flex; padding: 6px 0 8px; z-index: 10;
+    border-radius: 0 0 20px 20px;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 2px; cursor: pointer; padding: 4px 0;
+  }
+  .nav-item i { font-size: 20px; color: var(--muted); transition: color 0.15s; }
+  .nav-item span { font-size: 9px; color: var(--muted); transition: color 0.15s; }
+  .nav-item.active i, .nav-item.active span { color: var(--brand); }
+
+  /* ROLE SWITCHER */
+  .role-bar {
+    padding: 8px 12px;
+    display: flex; gap: 6px;
+  }
+  .role-btn {
+    flex: 1; padding: 7px; font-size: 11px; font-weight: 500;
+    border-radius: var(--radius); cursor: pointer;
+    border: 0.5px solid var(--border); background: var(--surface2);
+    color: var(--muted); text-align: center; transition: all 0.15s;
+  }
+  .role-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  /* SELLER DASHBOARD */
+  .dash-header { background: var(--brand); padding: 14px; color: #fff; }
+  .dash-header h2 { font-size: 15px; font-weight: 500; }
+  .dash-header p { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+  .stat-card {
+    background: var(--surface2); border-radius: var(--radius);
+    padding: 10px; text-align: center;
+  }
+  .stat-val { font-size: 20px; font-weight: 500; color: var(--text); }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .stat-card.highlight { background: var(--brand-light); }
+  .stat-card.highlight .stat-val { color: var(--brand); }
+
+  .quick-actions { padding: 0 12px 8px; }
+  .quick-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+  .action-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius);
+    border: 0.5px solid var(--border); background: var(--surface);
+    margin-bottom: 6px; cursor: pointer; transition: border-color 0.15s;
+  }
+  .action-btn:hover { border-color: var(--brand); }
+  .action-btn i { font-size: 18px; color: var(--brand); }
+  .action-btn span { font-size: 12px; color: var(--text); font-weight: 500; }
+  .action-btn small { font-size: 10px; color: var(--muted); display: block; }
+
+  .orders-list { padding: 0 12px 70px; }
+  .order-item {
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    padding: 10px; margin-bottom: 6px; background: var(--surface);
+  }
+  .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .order-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .order-status {
+    font-size: 9px; padding: 2px 7px; border-radius: 10px;
+  }
+  .order-status.pending { background: #FFF3E0; color: #E65100; }
+  .order-status.done { background: #E8F5E9; color: #2E7D32; }
+  .order-sub { font-size: 10px; color: var(--muted); }
+
+  /* AUTH PAGE */
+  .auth-page { padding: 20px 16px; }
+  .auth-logo { text-align: center; margin-bottom: 20px; }
+  .auth-logo-mark {
+    width: 52px; height: 52px; background: var(--brand);
+    border-radius: 14px; margin: 0 auto 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: #fff;
+  }
+  .auth-logo p { font-size: 11px; color: var(--muted); }
+  .auth-logo h1 { font-size: 16px; font-weight: 500; color: var(--text); }
+  .auth-field { margin-bottom: 10px; }
+  .auth-field label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .auth-field input, .auth-field select {
+    width: 100%; padding: 9px 12px; border-radius: var(--radius);
+    border: 0.5px solid var(--border); background: var(--surface2);
+    font-size: 13px; color: var(--text);
+  }
+  .auth-cta {
+    width: 100%; padding: 11px; border-radius: var(--radius);
+    background: var(--brand); color: #fff; border: none;
+    font-size: 13px; font-weight: 500; cursor: pointer; margin-top: 8px;
+  }
+  .auth-switch { font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; }
+  .auth-switch a { color: var(--brand); cursor: pointer; text-decoration: none; }
+  .scrollable { overflow-y: auto; flex: 1; }
+</style>
+
+<h2 class="sr-only">Mbeya Spare Parts marketplace app mockup with buyer and seller flows</h2>
+
+<div class="phone-shell">
+  <div class="screen">
+
+    <!-- PAGE: BUYER HOME -->
+    <div class="page active scrollable" id="page-home">
+      <div class="topbar">
+        <div class="topbar-logo">
+          Mbeya Spare Parts
+          <span>Marketplace ya spea Mbeya</span>
+        </div>
+        <i class="ti ti-bell topbar-icon" aria-hidden="true"></i>
+        <i class="ti ti-shopping-cart topbar-icon" aria-hidden="true"></i>
+      </div>
+      <div class="search-bar">
+        <div class="search-wrap">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input class="search-input" placeholder="Tafuta spea: brake pad, filter..." readonly />
+        </div>
+      </div>
+
+      <div class="cat-strip">
+        <div class="cat-pill active">Zote</div>
+        <div class="cat-pill">Engine</div>
+        <div class="cat-pill">Brakes</div>
+        <div class="cat-pill">Suspension</div>
+        <div class="cat-pill">Electrical</div>
+        <div class="cat-pill">Body</div>
+      </div>
+
+      <div class="sec-header">
+        <span class="sec-title">Maduka karibu nawe</span>
+        <span class="sec-link" onclick="goPage('page-stores')">Ona zote →</span>
+      </div>
+      <div class="store-row">
+        <div class="store-card">
+          <div class="store-avatar">MS</div>
+          <div class="store-name">Mbeya Spares</div>
+          <div class="store-meta">⭐ 4.8 · 340 bidhaa</div>
+        </div>
+        <div class="store-card">
+          <div class="store-avatar alt">TA</div>
+          <div class="store-name">Toyota Auto Parts</div>
+          <div class="store-meta">⭐ 4.6 · 210 bidhaa</div>
+        </div>
+        <div class="store-card">
+          <div class="store-avatar" style="background:#7C3AED">JK</div>
+          <div class="store-name">Jambo Kars</div>
+          <div class="store-meta">⭐ 4.5 · 155 bidhaa</div>
+        </div>
+      </div>
+
+      <div class="sec-header">
+        <span class="sec-title">Bidhaa maarufu</span>
+        <span class="sec-link">Zaidi →</span>
+      </div>
+      <div class="prod-grid">
+        <div class="prod-card" onclick="goPage('page-product')">
+          <div class="prod-img"><i class="ti ti-engine" aria-hidden="true"></i></div>
+          <div class="prod-info">
+            <div class="prod-badge">Hilux</div>
+            <div class="prod-name">Air Filter Toyota Hilux 2.5D</div>
+            <div class="prod-store">Mbeya Spares</div>
+            <div class="prod-price">TZS 28,000</div>
+          </div>
+        </div>
+        <div class="prod-card" onclick="goPage('page-product')">
+          <div class="prod-img"><i class="ti ti-car" aria-hidden="true"></i></div>
+          <div class="prod-info">
+            <div class="prod-badge">Land Cruiser</div>
+            <div class="prod-name">Brake Pads Front Set</div>
+            <div class="prod-store">Toyota Auto Parts</div>
+            <div class="prod-price">TZS 65,000</div>
+          </div>
+        </div>
+        <div class="prod-card" onclick="goPage('page-product')">
+          <div class="prod-img"><i class="ti ti-bolt" aria-hidden="true"></i></div>
+          <div class="prod-info">
+            <div class="prod-badge">Nissan</div>
+            <div class="prod-name">Alternator Nissan Navara</div>
+            <div class="prod-store">Jambo Kars</div>
+            <div class="prod-price">TZS 145,000</div>
+          </div>
+        </div>
+        <div class="prod-card" onclick="goPage('page-product')">
+          <div class="prod-img"><i class="ti ti-tool" aria-hidden="true"></i></div>
+          <div class="prod-info">
+            <div class="prod-badge">Universal</div>
+            <div class="prod-name">Oil Filter Shell Helix HX7</div>
+            <div class="prod-store">Mbeya Spares</div>
+            <div class="prod-price">TZS 18,500</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: PRODUCT DETAIL -->
+    <div class="page scrollable" id="page-product">
+      <div class="topbar" style="padding: 10px 14px;">
+        <i class="ti ti-arrow-left topbar-icon" aria-hidden="true" onclick="goPage('page-home')" style="cursor:pointer;"></i>
+        <div class="topbar-logo" style="margin-left:6px;">Maelezo ya Bidhaa</div>
+        <i class="ti ti-heart topbar-icon" aria-hidden="true"></i>
+      </div>
+      <div style="height:140px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:56px; color:var(--brand);">
+        <i class="ti ti-engine" aria-hidden="true"></i>
+      </div>
+      <div style="padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+          <div style="font-size:15px;font-weight:500;color:var(--text);flex:1;line-height:1.4;">Air Filter Toyota Hilux 2.5D</div>
+          <div style="font-size:17px;font-weight:500;color:var(--brand);margin-left:10px;">TZS 28,000</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <span class="prod-badge" style="font-size:10px;padding:2px 7px;">Hilux</span>
+          <span class="prod-badge" style="font-size:10px;padding:2px 7px;background:#E8F5E9;color:#2E7D32;">Inapatikana</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;">
+          Filters ya hewa kwa ajili ya Toyota Hilux 2.5D 2005–2015. Inafaa mifano ya 1KD-FTV engine. Quality ya OEM, imejaribu mara mbili.
+        </div>
+        <div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;">
+          <div class="store-avatar" style="width:36px;height:36px;border-radius:8px;font-size:14px;">MS</div>
+          <div>
+            <div style="font-size:12px;font-weight:500;color:var(--text);">Mbeya Spares</div>
+            <div style="font-size:10px;color:var(--muted);">⭐ 4.8 · Soma, Mbeya</div>
+          </div>
+          <i class="ti ti-chevron-right" style="margin-left:auto;color:var(--muted);font-size:14px;" aria-hidden="true"></i>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button style="padding:11px;border-radius:var(--radius);border:0.5px solid var(--brand);background:var(--brand-light);color:var(--brand);font-size:12px;font-weight:500;cursor:pointer;">
+            <i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Wasiliana
+          </button>
+          <button style="padding:11px;border-radius:var(--radius);border:none;background:var(--brand);color:#fff;font-size:12px;font-weight:500;cursor:pointer;">
+            <i class="ti ti-shopping-cart-plus" aria-hidden="true"></i> Ongeza Cart
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: STORES LIST -->
+    <div class="page scrollable" id="page-stores">
+      <div class="topbar">
+        <i class="ti ti-arrow-left topbar-icon" onclick="goPage('page-home')" style="cursor:pointer;" aria-hidden="true"></i>
+        <div class="topbar-logo" style="margin-left:6px;">Maduka Yote</div>
+      </div>
+      <div style="padding:10px 12px 70px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Maduka 12 yamepatikana Mbeya</div>
+        ${['Mbeya Spares','Toyota Auto Parts','Jambo Kars','Soma Spare Parts','Highlands Motors','Kilimanjaro Auto'].map((name,i) => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:6px;cursor:pointer;background:var(--color-background-primary);">
+          <div class="store-avatar" style="border-radius:10px;width:42px;height:42px;font-size:14px;background:${['#E85D04','#C1440E','#7C3AED','#0891B2','#059669','#D97706'][i]}">${name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);">${name}</div>
+            <div style="font-size:10px;color:var(--color-text-secondary);">⭐ ${(4.3 + Math.random()*0.7).toFixed(1)} · ${80+i*40} bidhaa · Mbeya</div>
+          </div>
+          <i class="ti ti-chevron-right" style="color:var(--color-text-secondary);font-size:14px;" aria-hidden="true"></i>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- PAGE: SELLER DASHBOARD -->
+    <div class="page" id="page-seller">
+      <div class="dash-header">
+        <h2>Dashibodi ya Muuzaji</h2>
+        <p>Mbeya Spares · Duka lako</p>
+      </div>
+      <div class="scrollable" style="flex:1;padding-bottom:70px;">
+        <div class="stats-grid">
+          <div class="stat-card highlight">
+            <div class="stat-val">340</div>
+            <div class="stat-label">Bidhaa zilizopo</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-val">28</div>
+            <div class="stat-label">Maombi ya leo</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">1.2M</div>
+            <div class="stat-label">Mauzo (TZS)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">⭐ 4.8</div>
+            <div class="stat-label">Rating ya duka</div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <div class="quick-title">Vitendo vya haraka</div>
+          <div class="action-btn" onclick="goPage('page-add-product')">
+            <i class="ti ti-plus" aria-hidden="true"></i>
+            <div><span>Ongeza bidhaa mpya</span><small>Add new spare part listing</small></div>
+          </div>
+          <div class="action-btn">
+            <i class="ti ti-package" aria-hidden="true"></i>
+            <div><span>Simamia inventory</span><small>View and update stock levels</small></div>
+          </div>
+          <div class="action-btn">
+            <i class="ti ti-chart-bar" aria-hidden="true"></i>
+            <div><span>Ripoti za mauzo</span><small>Sales analytics & trends</small></div>
+          </div>
+        </div>
+
+        <div class="sec-header">
+          <span class="sec-title">Maombi mapya</span>
+          <span class="sec-link">Ona yote →</span>
+        </div>
+        <div class="orders-list" style="padding-bottom:0;">
+          <div class="order-item">
+            <div class="order-top">
+              <span class="order-name">Brake Pads – Land Cruiser</span>
+              <span class="order-status pending">Inasubiri</span>
+            </div>
+            <div class="order-sub">John M. · TZS 65,000 · Leo 09:34</div>
+          </div>
+          <div class="order-item">
+            <div class="order-top">
+              <span class="order-name">Air Filter Hilux 2.5D x2</span>
+              <span class="order-status done">Imethibitishwa</span>
+            </div>
+            <div class="order-sub">Amina T. · TZS 56,000 · Jana</div>
+          </div>
+          <div class="order-item">
+            <div class="order-top">
+              <span class="order-name">Oil Filter HX7 x3</span>
+              <span class="order-status pending">Inasubiri</span>
+            </div>
+            <div class="order-sub">Peter S. · TZS 55,500 · Jana 17:12</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: ADD PRODUCT -->
+    <div class="page scrollable" id="page-add-product">
+      <div class="topbar" style="padding:10px 14px;">
+        <i class="ti ti-arrow-left topbar-icon" onclick="goPage('page-seller')" style="cursor:pointer;" aria-hidden="true"></i>
+        <div class="topbar-logo" style="margin-left:6px;">Ongeza Bidhaa</div>
+      </div>
+      <div style="padding:14px 14px 70px;">
+        <div class="auth-field">
+          <label>Jina la bidhaa (Part name)</label>
+          <input type="text" placeholder="e.g. Brake Pad Toyota Hilux" />
+        </div>
+        <div class="auth-field">
+          <label>Kundi (Category)</label>
+          <select>
+            <option>Engine Parts</option>
+            <option>Brakes</option>
+            <option>Suspension</option>
+            <option>Electrical</option>
+            <option>Body Parts</option>
+          </select>
+        </div>
+        <div class="auth-field">
+          <label>Gari inayofaa (Compatible vehicle)</label>
+          <select>
+            <option>Toyota Hilux</option>
+            <option>Toyota Land Cruiser</option>
+            <option>Nissan Navara</option>
+            <option>Nissan Patrol</option>
+            <option>Universal</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="auth-field">
+            <label>Bei (TZS)</label>
+            <input type="number" placeholder="28000" />
+          </div>
+          <div class="auth-field">
+            <label>Stock</label>
+            <input type="number" placeholder="12" />
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Maelezo (Description)</label>
+          <textarea style="width:100%;padding:9px 12px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--surface2);font-size:13px;color:var(--text);height:70px;resize:none;"></textarea>
+        </div>
+        <div style="border:1px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:12px;cursor:pointer;">
+          <i class="ti ti-camera-plus" style="font-size:24px;color:var(--brand);" aria-hidden="true"></i>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Piga picha ya bidhaa</div>
+        </div>
+        <button class="auth-cta" onclick="goPage('page-seller')">
+          <i class="ti ti-check" aria-hidden="true"></i> Hifadhi Bidhaa
+        </button>
+      </div>
+    </div>
+
+    <!-- PAGE: AUTH -->
+    <div class="page" id="page-auth">
+      <div style="padding:20px 16px 70px;">
+        <div class="auth-logo">
+          <div class="auth-logo-mark"><i class="ti ti-settings-cog" aria-hidden="true"></i></div>
+          <h1>Mbeya Spare Parts</h1>
+          <p>Ingia au jisajili kupata huduma</p>
+        </div>
+        <div class="role-bar">
+          <div class="role-btn active" id="role-buyer" onclick="setRole('buyer')">
+            <i class="ti ti-shopping-bag" aria-hidden="true"></i> Mnunuzi
+          </div>
+          <div class="role-btn" id="role-seller" onclick="setRole('seller')">
+            <i class="ti ti-store" aria-hidden="true"></i> Muuzaji
+          </div>
+        </div>
+        <div class="auth-field"><label>Jina kamili</label><input type="text" placeholder="Jina lako" /></div>
+        <div class="auth-field"><label>Nambari ya simu</label><input type="tel" placeholder="+255 7XX XXX XXX" /></div>
+        <div class="auth-field"><label>Nenosiri</label><input type="password" placeholder="Nenosiri" /></div>
+        <div class="auth-field seller-field" style="display:none;">
+          <label>Jina la duka</label><input type="text" placeholder="e.g. Mbeya Auto Spares" />
+        </div>
+        <button class="auth-cta" onclick="handleAuth()">Ingia / Jisajili</button>
+        <div class="auth-switch">
+          Tayari una akaunti? <a onclick="handleAuth()">Ingia hapa</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <div class="nav-item active" id="nav-home" onclick="goPage('page-home')">
+        <i class="ti ti-home" aria-hidden="true"></i>
+        <span>Nyumbani</span>
+      </div>
+      <div class="nav-item" id="nav-stores" onclick="goPage('page-stores')">
+        <i class="ti ti-building-store" aria-hidden="true"></i>
+        <span>Maduka</span>
+      </div>
+      <div class="nav-item" id="nav-seller" onclick="goPage('page-seller')">
+        <i class="ti ti-chart-line" aria-hidden="true"></i>
+        <span>Dashibodi</span>
+      </div>
+      <div class="nav-item" id="nav-auth" onclick="goPage('page-auth')">
+        <i class="ti ti-user" aria-hidden="true"></i>
+        <span>Akaunti</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const navMap = {
+  'page-home': 'nav-home',
+  'page-stores': 'nav-stores',
+  'page-seller': 'nav-seller',
+  'page-add-product': 'nav-seller',
+  'page-auth': 'nav-auth',
+  'page-product': null
+};
+
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navId = navMap[id];
+  if (navId) document.getElementById(navId).classList.add('active');
+  document.getElementById(id).scrollTop = 0;
+}
+
+function setRole(role) {
+  document.getElementById('role-buyer').classList.toggle('active', role === 'buyer');
+  document.getElementById('role-seller').classList.toggle('active', role === 'seller');
+  document.querySelector('.seller-field').style.display = role === 'seller' ? 'block' : 'none';
+}
+
+function handleAuth() {
+  const isSeller = document.getElementById('role-seller').classList.contains('active');
+  goPage(isSeller ? 'page-seller' : 'page-home');
+}
+</script>
